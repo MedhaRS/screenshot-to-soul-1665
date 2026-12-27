@@ -11,6 +11,6 @@ export function missingServerSettings(env: Record<string, string | undefined>): 
   const missing: string[] = [];
   if (!readSessionSecret(env["SESSION_SECRET"])) missing.push("SESSION_SECRET");
   if (!env["SUPABASE_URL"]) missing.push("SUPABASE_URL");
-  if (!env["SUPABASE_SERVICE_ROLE_KEY"]) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+  if (!env["SUPABASE_PUBLISHABLE_KEY"]) missing.push("SUPABASE_PUBLISHABLE_KEY");
   return missing;
 }

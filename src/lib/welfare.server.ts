@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { dataClient } from "./data-client.server";
 import { assessStressRisk, isLevel, type Level, type RiskCategory } from "./assessment";
 import type { RecordInput, RecordsFilter } from "./schemas";
 
@@ -70,9 +70,10 @@ const statsSchema = z.object({
 export type DashboardStats = z.infer<typeof statsSchema>;
 
 export async function loadDashboard(): Promise<{ stats: DashboardStats; recent: PersonnelRecord[] }> {
+  const db = dataClient();
   const [statsResult, recentResult] = await Promise.all([
-    supabaseAdmin.rpc("personnel_dashboard_stats"),
-    supabaseAdmin
+    db.rpc("personnel_dashboard_stats"),
+    db
       .from("personnel_records")
       .select(COLUMNS)
       .order("created_at", { ascending: false })
@@ -88,9 +89,10 @@ export async function loadDashboard(): Promise<{ stats: DashboardStats; recent: 
 }
 
 export async function saveRecord(input: RecordInput): Promise<PersonnelRecord> {
+  const db = dataClient();
   // Workflow: input -> preprocessing -> assessment -> classification (all inside assessStressRisk).
   const assessment = assessStressRisk(input);
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await db
     .from("personnel_records")
     .insert({
       personnel_id: input.personnelId,
@@ -112,7 +114,8 @@ export async function saveRecord(input: RecordInput): Promise<PersonnelRecord> {
 export async function listRecords(
   filter: RecordsFilter,
 ): Promise<{ records: PersonnelRecord[]; total: number; page: number; pageSize: number }> {
-  let query = supabaseAdmin.from("personnel_records").select(COLUMNS, { count: "exact" });
+  const db = dataClient();
+  let query = db.from("personnel_records").select(COLUMNS, { count: "exact" });
   if (filter.q) {
     const escaped = filter.q.replace(/[\\%_]/g, (char) => `\\${char}`);
     query = query.ilike("personnel_id", `%${escaped}%`);
@@ -135,7 +138,8 @@ export async function listRecords(
 }
 
 export async function findRecord(id: string | null): Promise<PersonnelRecord | null> {
-  let query = supabaseAdmin.from("personnel_records").select(COLUMNS);
+  const db = dataClient();
+  let query = db.from("personnel_records").select(COLUMNS);
   query = id
     ? query.eq("id", id)
     : query.order("created_at", { ascending: false }).order("id").limit(1);

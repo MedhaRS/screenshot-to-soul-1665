@@ -1,7 +1,7 @@
 import { redirect } from "@tanstack/react-router";
 import { getRequestHeader, setResponseHeader, useSession } from "@tanstack/react-start/server";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { dataClient } from "./data-client.server";
 import { DEMO_PASSWORD, DEMO_USERNAME } from "./demo-credentials";
 import { missingServerSettings, readSessionSecret } from "./session-secret";
 
@@ -68,11 +68,12 @@ export async function requireSession(): Promise<void> {
 }
 
 async function takeAttempt(key: string, limit: number, window: string): Promise<boolean> {
-  const { data, error } = await supabaseAdmin.rpc("take_sign_in_attempt", {
+  const { data, error } = await dataClient().rpc("take_sign_in_attempt", {
     _key: key,
     _limit: limit,
     _window: window,
   });
+  if (error) console.error("[session] Could not count the sign-in attempt.", error.message);
   return !error && data === true;
 }
 
@@ -108,8 +109,8 @@ export async function signInWithDemoCredentials(
     return { ok: false, message: "Incorrect username or password." };
   }
 
-  await supabaseAdmin.from("sign_in_attempts").delete().eq("key", addressKey);
-  await supabaseAdmin.rpc("return_sign_in_attempt", { _key: sharedKey });
+  await dataClient().from("sign_in_attempts").delete().eq("key", addressKey);
+  await dataClient().rpc("return_sign_in_attempt", { _key: sharedKey });
 
   const session = await useSession<DemoSession>(sessionConfig(secret));
   await session.update({ version: expected.toString("hex") });

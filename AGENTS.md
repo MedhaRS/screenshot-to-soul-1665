@@ -32,5 +32,5 @@ use the editor.
 ## Project rules
 
 - Risk assessment lives only in `src/lib/assessment.ts` (`assessStressRisk`); pages and server code call it and never re-implement scoring. Why: a Python Scikit-learn/Flask model must be swappable in one place.
-- Sign-in is an app-built shared demo login with an encrypted session cookie (`src/lib/session.server.ts`); every data server function calls `requireSession()` and uses the service-role client, and tables are closed to the public key. Why: the database cannot tell demo visitors apart.
+- Sign-in is an app-built shared demo login with an encrypted session cookie (`src/lib/session.server.ts`); every data server function calls `requireSession()` and reaches the database only through `dataClient()` (`src/lib/data-client.server.ts`), which sends an app key derived from `SESSION_SECRET` that row-level security checks with `has_app_access()`; never use the service-role client. Why: the database cannot tell demo visitors apart, and hosts outside Lovable have no service-role key.
 - Dashboard numbers come from the `personnel_dashboard_stats` SQL function, not from rows loaded into the browser. Why: totals stay correct beyond one page of rows.

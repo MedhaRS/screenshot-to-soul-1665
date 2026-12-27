@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_access_keys: {
+        Row: {
+          created_at: string
+          key_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key_hash: string
+        }
+        Update: {
+          created_at?: string
+          key_hash?: string
+        }
+        Relationships: []
+      }
       personnel_records: {
         Row: {
           assessment_method: string
@@ -81,6 +97,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_app_access: { Args: Record<PropertyKey, never>; Returns: boolean }
       personnel_dashboard_stats: {
         Args: Record<PropertyKey, never>
         Returns: Json

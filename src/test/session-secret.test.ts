@@ -19,13 +19,13 @@ describe("session secret", () => {
     expect(missingServerSettings({})).toEqual([
       "SESSION_SECRET",
       "SUPABASE_URL",
-      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_PUBLISHABLE_KEY",
     ]);
     expect(
       missingServerSettings({
         SESSION_SECRET: LONG,
         SUPABASE_URL: "https://example.test",
-        SUPABASE_SERVICE_ROLE_KEY: "key",
+        SUPABASE_PUBLISHABLE_KEY: "key",
       }),
     ).toEqual([]);
   });
